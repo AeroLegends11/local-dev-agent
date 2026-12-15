@@ -11,6 +11,33 @@ Status legend: `[x]` done, `[~]` in progress / partial, `[ ]` not started.
 - [x] `OllamaProvider` (local HTTP backend, default).
 - [x] `MockProvider` (deterministic, used in tests/CI, no GPU needed).
 - [x] Provider registry driven by `config.yaml` (local-only by default).
+- [x] Optional `OpenRouterProvider` (free/paid cloud models via
+      OpenRouter), used only by the opt-in routing proxy below.
+
+## Milestone 1b — Optional intelligent AI routing proxy
+- [x] Four selectable modes: Private (default), Free Performance, Hybrid,
+      Optional Paid Performance.
+- [x] Free cloud model discovery via OpenRouter's public `/models`
+      endpoint, with pricing-based free/paid classification.
+- [x] Heuristic capability scoring (context size + coding/reasoning
+      keyword hints) and task-complexity-based ranking.
+- [x] Zero-cost mode: a double-enforced hard stop (selector + provider
+      level) that blocks any billable request unless explicitly disabled
+      and authorized.
+- [x] Automatic fallback: rate-limited/unavailable cloud model -> next
+      free model -> local Ollama, with cooldown tracking.
+- [x] Periodic (configurable) background catalog refresh; safe no-op
+      offline.
+- [x] Privacy controls: secret-pattern detection (reused from
+      `tools/policy.py`), excluded path patterns, per-project "always
+      local" list — any match forces local processing regardless of mode.
+- [x] Persistent active-model/usage/cost state in a dedicated SQLite store
+      (`~/.local-dev-agent/routing.sqlite3`), surfaced via
+      `/api/routing/status` and a web UI "AI Routing" dashboard panel.
+- [ ] Real-world validation against the live OpenRouter API (only tested
+      against fakes/mocks in this sandbox — no internet access here).
+- [ ] Smarter capability ranking using a real external benchmark/quality
+      signal instead of the current keyword/context-size heuristic.
 
 ## Milestone 2 — Persistent project memory
 - [x] SQLite schema: projects, tasks, checkpoints, messages, decisions,
@@ -42,6 +69,11 @@ Status legend: `[x]` done, `[~]` in progress / partial, `[ ]` not started.
 - [x] FastAPI REST API: projects, tasks, chat, models, logs, resource stats.
 - [x] Minimal static web UI: project/model selection, chat, task
       progress/log stream, resource monitor.
+- [x] Beginner-friendly first-run setup wizard (Ollama detection, curated
+      model picker with one-click download + progress log, project-folder
+      picker) that gates the main chat UI until setup is complete.
+- [x] Model management endpoints: list installed models, pull a new model
+      with background progress polling, select/persist the active model.
 - [ ] WebSocket live log streaming (currently polling-based in the MVP UI).
 - [ ] Optional native desktop shell (e.g. pywebview) wrapping the same UI.
 
@@ -50,6 +82,8 @@ Status legend: `[x]` done, `[~]` in progress / partial, `[ ]` not started.
       model/context-size config for 12GB VRAM.
 - [x] Config for quantization/context size/CPU offload passed through to
       Ollama (`num_ctx`, `num_gpu`, etc.).
+- [x] Curated model catalog surfaced in the setup wizard with a
+      hardware-based recommendation highlighted.
 - [ ] Automatic down-scaling mid-task if VRAM pressure is detected.
 
 ## Milestone 8 — Specialized ML workflow (rhythm-game auto-charting example)
@@ -67,8 +101,15 @@ Status legend: `[x]` done, `[~]` in progress / partial, `[ ]` not started.
       user-supplied authorized dataset; out of scope without one).
 
 ## Milestone 9 — Packaging & docs
-- [x] Windows install script (`scripts/install_windows.ps1`).
-- [x] README with setup/run instructions.
+- [x] Windows install script (`scripts/install_windows.ps1`): auto-detects
+      Python, attempts to install Python/Ollama via `winget` if missing,
+      detects hardware to pick a model, pulls it, writes `config.yaml`,
+      creates a Desktop shortcut, and launches the app.
+- [x] One-click launchers: `scripts/start_agent.bat` (Windows),
+      `scripts/start_agent.sh` (Linux/macOS) — activate the venv, start
+      the server, open the browser automatically.
+- [x] README with a non-developer "Quick Start" section plus full manual
+      instructions.
 - [x] STATUS.md tracking what is verified vs. mocked.
 - [ ] Signed/packaged installer (future; MVP uses a script-based install).
 
@@ -77,3 +118,8 @@ Status legend: `[x]` done, `[~]` in progress / partial, `[ ]` not started.
 2. Symbol-aware repo indexing for better retrieval on larger repos.
 3. Smarter failure-driven debugging loop (structured test failure parsing).
 4. Optional desktop shell wrapper.
+5. Validate the Windows installer/launcher end-to-end on real Windows 11
+   hardware (not yet possible in the Linux development sandbox).
+6. Validate the AI routing proxy against the real OpenRouter API (real
+   free-model catalog shape, real rate-limit responses) — only tested
+   against fakes in this sandbox so far.

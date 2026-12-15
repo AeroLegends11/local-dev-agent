@@ -29,6 +29,24 @@ DEFAULT_CONFIG: dict[str, Any] = {
         "timeout_seconds": 300,
     },
     "remote_providers_enabled": False,
+    "routing": {
+        "mode": "private",
+        "zero_cost_mode": True,
+        "paid_authorized": False,
+        "max_paid_cost_usd_per_task": 0.0,
+        "catalog_refresh_hours": 6,
+        "privacy": {
+            "private_projects": [],
+            "excluded_path_patterns": [
+                "*.env", "*.env.*", "*secret*", "*secrets*", "*credential*",
+                "*password*", "*.pem", "*.key", "id_rsa*", "*.p12", "*.pfx",
+            ],
+        },
+        "openrouter": {
+            "base_url": "https://openrouter.ai/api/v1",
+            "api_key_env": "OPENROUTER_API_KEY",
+        },
+    },
     "context": {
         "max_tokens": 6000,
         "retrieval_top_k": 8,
@@ -73,6 +91,18 @@ class Settings:
     @property
     def remote_providers_enabled(self) -> bool:
         return bool(self.raw.get("remote_providers_enabled", False))
+
+    @property
+    def routing_mode(self) -> str:
+        return self.raw.get("routing", {}).get("mode", "private")
+
+    @property
+    def routing_zero_cost_mode(self) -> bool:
+        return bool(self.raw.get("routing", {}).get("zero_cost_mode", True))
+
+    @property
+    def routing_paid_authorized(self) -> bool:
+        return bool(self.raw.get("routing", {}).get("paid_authorized", False))
 
     @property
     def max_context_tokens(self) -> int:
@@ -130,6 +160,14 @@ def load_settings(config_path: str | Path | None = None) -> Settings:
     return Settings(raw=merged)
 
 
+def save_settings(settings: Settings, config_path: str | Path = "config.yaml") -> None:
+    """Persist current settings to config.yaml so UI choices (e.g. selected
+    model) survive a server restart."""
+    path = Path(config_path)
+    with open(path, "w", encoding="utf-8") as fh:
+        yaml.safe_dump(settings.raw, fh, sort_keys=False)
+
+
 def detect_gpu() -> GPUInfo:
     """Best-effort local GPU detection via `nvidia-smi`. Never raises."""
     nvidia_smi = shutil.which("nvidia-smi")
@@ -157,6 +195,31 @@ def detect_gpu() -> GPUInfo:
         )
     except Exception:
         return GPUInfo(available=False)
+
+
+# A small, curated list of known-good local coding models, shown in the UI
+# so a beginner can pick one by plain-language description instead of
+# needing to know Ollama model tag syntax. Sizes are approximate downloads.
+CURATED_MODELS: list[dict[str, Any]] = [
+    {
+        "tag": "qwen2.5-coder:7b-instruct-q4_K_M",
+        "label": "Recommended for 12GB+ VRAM (balanced quality/speed)",
+        "approx_download_gb": 4.7,
+        "min_vram_mb": 10000,
+    },
+    {
+        "tag": "qwen2.5-coder:3b-instruct-q4_K_M",
+        "label": "Smaller/faster, good for 6-12GB VRAM or slower machines",
+        "approx_download_gb": 2.0,
+        "min_vram_mb": 5000,
+    },
+    {
+        "tag": "qwen2.5-coder:1.5b-instruct-q4_K_M",
+        "label": "Smallest, works on CPU-only or low-VRAM machines",
+        "approx_download_gb": 1.0,
+        "min_vram_mb": 0,
+    },
+]
 
 
 def recommend_model_config(gpu: GPUInfo) -> dict[str, Any]:

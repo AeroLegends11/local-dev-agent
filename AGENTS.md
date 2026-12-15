@@ -23,6 +23,17 @@ adding features.
 - `ml_rhythm_charting/` is independent of `agent/`. Do not add imports from
   `agent` into `ml_rhythm_charting` or vice versa; the coding agent may
   shell out to the ML package's CLI as an external tool, nothing more.
+- `agent/routing/` (the optional AI routing proxy) must stay a pure
+  extension of the provider layer, not a second agent engine: it may only
+  be reached through `RoutingProvider`, which implements the existing
+  `ModelProvider` interface. Never add routing-specific branching inside
+  `agent/core/` (planner/executor) — if the core loop needs to know about
+  routing, that's a sign the abstraction is leaking.
+- Any outbound network call to a cloud model provider must go through the
+  privacy gate in `agent/routing/privacy.py` first, and must never bypass
+  `zero_cost_mode` without an explicit user action. Never read a cloud
+  provider API key from anything other than an environment variable —
+  never from `config.yaml` or a committed file.
 - Any new destructive filesystem/git/terminal operation must be routed
   through `agent/tools/policy.py`'s approval gate.
 

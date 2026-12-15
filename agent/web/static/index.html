@@ -7,16 +7,61 @@
 </head>
 <body>
   <header>
-    <h1>Local Dev Agent</h1>
-    <div id="resource-bar" class="pill">loading resources…</div>
+    <h1>🤖 Local Dev Agent</h1>
+    <div style="display:flex; gap:10px; align-items:center;">
+      <div id="resource-bar" class="pill">loading resources…</div>
+      <button id="open-setup" class="secondary">Setup</button>
+    </div>
   </header>
 
-  <main>
+  <div id="setup-wizard" class="overlay">
+    <div class="wizard-card">
+      <h2>Quick Setup</h2>
+      <p class="muted">
+        This app runs entirely on your computer. No sign-up, no subscription,
+        no internet needed once set up. Just follow these 3 steps.
+      </p>
+
+      <div class="step" id="step-ollama">
+        <h3>Step 1 — Local AI engine (Ollama)</h3>
+        <div id="ollama-status">Checking…</div>
+        <p class="muted">
+          Don't have it yet? Download and install it from
+          <a href="https://ollama.com/download" target="_blank">ollama.com/download</a>,
+          then click "Check again".
+        </p>
+        <button id="recheck-ollama">Check again</button>
+      </div>
+
+      <div class="step" id="step-model">
+        <h3>Step 2 — Choose an AI model</h3>
+        <p class="muted" id="hardware-note">Detecting your hardware…</p>
+        <div id="model-choices"></div>
+        <div id="pull-progress" class="hidden">
+          <p>Downloading model… this can take a while the first time.</p>
+          <pre id="pull-log"></pre>
+        </div>
+      </div>
+
+      <div class="step" id="step-project">
+        <h3>Step 3 — Pick a project folder</h3>
+        <p class="muted">
+          This is the folder the agent is allowed to read/edit. Pick an
+          empty test folder first if you're not sure yet.
+        </p>
+        <input id="root-path-wizard" placeholder="C:\Users\you\Documents\my-project" />
+        <button id="open-project-wizard">Use this folder</button>
+        <div id="project-info-wizard"></div>
+      </div>
+
+      <button id="close-wizard" class="primary hidden">Start chatting →</button>
+    </div>
+  </div>
+
+  <main id="main-app" class="hidden">
     <section id="project-panel" class="panel">
       <h2>Project</h2>
-      <input id="root-path" placeholder="/path/to/your/project" />
-      <button id="open-project">Open / Index Project</button>
-      <div id="project-info"></div>
+      <div id="project-info">No project open yet. Click "Setup" above.</div>
     </section>
 
     <section id="model-panel" class="panel">
@@ -24,20 +69,43 @@
       <div id="model-info">loading models…</div>
     </section>
 
+    <section id="routing-panel" class="panel">
+      <h2>AI Routing (optional)</h2>
+      <p class="muted">
+        By default everything runs on your PC only ("Private"). You can
+        optionally let the agent also use free cloud AI models for harder
+        tasks. This never costs money unless you explicitly turn off
+        "Zero-cost mode" below.
+      </p>
+      <div id="routing-mode-choices"></div>
+      <div id="routing-dashboard" class="muted"></div>
+      <div id="routing-zero-cost-controls" class="hidden">
+        <label>
+          <input type="checkbox" id="zero-cost-toggle" checked />
+          Zero-cost mode (blocks all billable requests) — keep this ON unless
+          you really want to allow paid usage
+        </label>
+      </div>
+    </section>
+
     <section id="task-panel" class="panel">
-      <h2>Task</h2>
-      <input id="task-title" placeholder="Task title" />
-      <textarea id="task-goal" placeholder="Describe what the agent should do..."></textarea>
-      <label><input type="checkbox" id="auto-approve" /> Auto-approve destructive ops</label>
+      <h2>Ask the agent to do something</h2>
+      <input id="task-title" placeholder="Short title, e.g. 'Add a login page'" />
+      <textarea id="task-goal" placeholder="Describe what you want in plain English. Example: Create a file called notes.txt with a short welcome message."></textarea>
+      <label>
+        <input type="checkbox" id="auto-approve" />
+        Let it overwrite/delete files and run risky commands without asking me each time
+        <span class="muted">(leave unchecked if you're not sure)</span>
+      </label>
       <div>
-        <button id="run-task">Run Task</button>
-        <button id="cancel-task">Cancel</button>
+        <button id="run-task" class="primary">Run</button>
+        <button id="cancel-task" class="secondary">Stop</button>
       </div>
     </section>
 
     <section id="log-panel" class="panel wide">
-      <h2>Execution Log</h2>
-      <pre id="log-output"></pre>
+      <h2>What the agent did</h2>
+      <pre id="log-output">Nothing yet — describe a task above and click Run.</pre>
     </section>
   </main>
 
