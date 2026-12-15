@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Local Dev Agent</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header>
+    <h1>Local Dev Agent</h1>
+    <div id="resource-bar" class="pill">loading resources…</div>
+  </header>
+
+  <main>
+    <section id="project-panel" class="panel">
+      <h2>Project</h2>
+      <input id="root-path" placeholder="/path/to/your/project" />
+      <button id="open-project">Open / Index Project</button>
+      <div id="project-info"></div>
+    </section>
+
+    <section id="model-panel" class="panel">
+      <h2>Model</h2>
+      <div id="model-info">loading models…</div>
+    </section>
+
+    <section id="task-panel" class="panel">
+      <h2>Task</h2>
+      <input id="task-title" placeholder="Task title" />
+      <textarea id="task-goal" placeholder="Describe what the agent should do..."></textarea>
+      <label><input type="checkbox" id="auto-approve" /> Auto-approve destructive ops</label>
+      <div>
+        <button id="run-task">Run Task</button>
+        <button id="cancel-task">Cancel</button>
+      </div>
+    </section>
+
+    <section id="log-panel" class="panel wide">
+      <h2>Execution Log</h2>
+      <pre id="log-output"></pre>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

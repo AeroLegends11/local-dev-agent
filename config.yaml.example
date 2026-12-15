@@ -1,0 +1,22 @@
+# config.yaml.example — copy to config.yaml and edit as needed.
+# All settings here have working defaults; config.yaml is optional.
+
+provider: ollama          # "ollama" (default, local) or "mock" (tests/dev)
+remote_providers_enabled: false  # must be explicitly true to allow any non-local provider
+
+ollama:
+  host: http://127.0.0.1:11434
+  default_model: qwen2.5-coder:7b-instruct-q4_K_M
+  num_ctx: 8192
+  timeout_seconds: 300
+
+context:
+  max_tokens: 6000          # prompt budget for the local model's context window
+  retrieval_top_k: 8        # number of memory snippets retrieved per step
+
+execution:
+  max_steps: 60
+  max_seconds: 28800         # 8 hours, supports overnight runs
+  require_approval_for_destructive_ops: true
+
+data_dir: .localagent        # per-project SQLite memory + logs live here
