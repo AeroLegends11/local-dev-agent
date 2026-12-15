@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test-core-agent:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install core agent dependencies
+        run: pip install -r requirements-dev.txt
+      - name: Run core agent tests (MockProvider, no GPU/Ollama needed)
+        run: pytest -q tests
+
+  test-ml-rhythm-charting:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install ML workflow dependencies (CPU only)
+        run: |
+          pip install -r requirements-dev.txt
+          pip install -r ml_rhythm_charting/requirements.txt
+      - name: Run ML workflow tests on synthetic data (CPU, no GPU/dataset needed)
+        run: pytest -q ml_rhythm_charting/tests

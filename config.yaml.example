@@ -1,0 +1,69 @@
+# config.yaml.example — copy to config.yaml and edit as needed.
+# All settings here have working defaults; config.yaml is optional.
+
+provider: ollama          # "ollama" (default, local), "mock" (tests/dev), or "routing" (optional AI routing proxy, see below)
+remote_providers_enabled: false  # must be explicitly true to allow any non-local provider (including routing's cloud fallback)
+
+ollama:
+  host: http://127.0.0.1:11434
+  default_model: qwen2.5-coder:7b-instruct-q4_K_M
+  num_ctx: 8192
+  timeout_seconds: 300
+
+context:
+  max_tokens: 6000          # prompt budget for the local model's context window
+  retrieval_top_k: 8        # number of memory snippets retrieved per step
+
+execution:
+  max_steps: 60
+  max_seconds: 28800         # 8 hours, supports overnight runs
+  require_approval_for_destructive_ops: true
+
+data_dir: .localagent        # per-project SQLite memory + logs live here
+
+# ---------------------------------------------------------------------------
+# Optional intelligent AI routing proxy.
+# Only takes effect when `provider: routing` is set above. Local inference
+# stays the default and the app remains fully functional offline even with
+# this section present but unused.
+# ---------------------------------------------------------------------------
+routing:
+  # private | free_performance | hybrid | paid_performance
+  mode: private
+  # When true (default), the router will NEVER send a request to a model
+  # with non-zero pricing, no matter what mode is selected. This is the
+  # hard stop that prevents any accidental spend.
+  zero_cost_mode: true
+  # Only meaningful when zero_cost_mode is false. Must be turned on
+  # explicitly (e.g. via the dashboard) before any paid request is ever
+  # attempted.
+  paid_authorized: false
+  # Hard budget cap (USD) per task before the router refuses further paid
+  # calls and falls back to free/local, even if paid_authorized is true.
+  max_paid_cost_usd_per_task: 0.0
+  # How often to re-check for newly available free/paid cloud models.
+  catalog_refresh_hours: 6
+  privacy:
+    # Project root paths that must never be sent to any cloud provider,
+    # regardless of mode.
+    private_projects: []
+    # Content mentioning a path matching any of these patterns is treated
+    # as sensitive and forces local-only processing for that request.
+    excluded_path_patterns:
+      - "*.env"
+      - "*.env.*"
+      - "*secret*"
+      - "*secrets*"
+      - "*credential*"
+      - "*password*"
+      - "*.pem"
+      - "*.key"
+      - "id_rsa*"
+      - "*.p12"
+      - "*.pfx"
+  openrouter:
+    base_url: https://openrouter.ai/api/v1
+    # The API key itself is read from this environment variable, never
+    # from this file, so it can never be accidentally committed.
+    api_key_env: OPENROUTER_API_KEY
+
